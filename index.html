@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timbre QR Inteligente</title>
+    <!-- Cargamos estilos y librerías necesarias -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; }
+        /* Animación de pulso para el botón del timbre */
+        .pulse-animation { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- ================= VISTA ADMINISTRADOR (TÚ) ================= -->
+    <!-- Esta vista aparece cuando abres el archivo normalmente -->
+    <div id="admin-view" class="hidden bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+        <div class="bg-indigo-600 p-6 text-center">
+            <h1 class="text-2xl font-bold text-white"><i class="fa-solid fa-cogs mr-2"></i>Configurar Timbre</h1>
+            <p class="text-indigo-100 text-sm mt-1">Generador de QR</p>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <!-- Paso 1: Canal -->
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-700">1. Tu Canal Secreto</label>
+                <div class="flex gap-2">
+                    <input type="text" id="topicInput" 
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                        placeholder="ej: casa-jorge-99">
+                    <button onclick="generateRandomTopic()" class="bg-slate-200 hover:bg-slate-300 px-3 rounded-lg"><i class="fa-solid fa-dice"></i></button>
+                </div>
+            </div>
+
+            <!-- Paso 2: URL Pública (CRUCIAL) -->
+            <div class="space-y-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <label class="block text-sm font-bold text-yellow-800"><i class="fa-solid fa-globe"></i> 2. Link de GitHub Pages</label>
+                <p class="text-xs text-yellow-700 mb-2">Sube este archivo a GitHub, activa Pages y pega aquí el enlace que te den (ej: https://tu-usuario.github.io/timbre/).</p>
+                <input type="text" id="hostUrlInput" 
+                    class="w-full px-4 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
+                    placeholder="Pega aquí tu enlace de GitHub...">
+            </div>
+
+            <!-- Paso 3: QR -->
+            <div class="flex flex-col items-center justify-center bg-slate-50 p-4 rounded-xl border border-slate-200 border-dashed">
+                <div id="qrcode" class="mb-4 bg-white p-2 rounded shadow-sm"></div>
+                <p id="qrStatusText" class="text-xs text-center text-slate-400">Generando...</p>
+            </div>
+
+            <div class="text-center">
+                 <a id="previewLink" href="#" target="_blank" class="text-indigo-600 text-sm font-semibold hover:underline">
+                    <i class="fa-solid fa-eye"></i> Probar lo que verá la visita
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= VISTA VISITANTE (LA GENTE) ================= -->
+    <!-- Esta vista aparece AUTOMÁTICAMENTE cuando escanean el QR configurado -->
+    <div id="visitor-view" class="hidden w-full max-w-sm">
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-center p-8 space-y-8">
+            
+            <!-- Estado: Listo para tocar -->
+            <div id="bell-state-ready">
+                <div class="mb-6">
+                    <div class="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-bell text-4xl text-emerald-600"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">¡Hola!</h2>
+                    <p class="text-slate-600">Pulsa el botón para avisar a Jorge que estás aquí.</p>
+                </div>
+
+                <button onclick="ringDoorbell()" 
+                    class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold py-5 rounded-xl shadow-lg transform transition active:scale-95 pulse-animation">
+                    <i class="fa-solid fa-fingerprint mr-2"></i> TOCAR TIMBRE
+                </button>
+            </div>
+
+            <!-- Estado: Enviando -->
+            <div id="bell-state-ringing" class="hidden">
+                 <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
+                    <i class="fa-solid fa-circle-notch text-3xl text-blue-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-slate-700">Enviando aviso...</h3>
+            </div>
+
+            <!-- Estado: Éxito -->
+            <div id="bell-state-success" class="hidden">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-check text-4xl text-green-600"></i>
+                </div>
+                <h3 class="text-xl font-bold text-green-700">¡Aviso Enviado!</h3>
+                <p class="text-slate-500 mt-2 text-sm">Jorge ha recibido tu notificación.</p>
+                <button onclick="location.reload()" class="mt-6 text-slate-400 text-sm underline">Volver al inicio</button>
+            </div>
+
+        </div>
+        <p class="text-center text-slate-400 text-xs mt-4">Sistema de notificación seguro</p>
+    </div>
+
+    <script>
+        // --- LÓGICA PRINCIPAL ---
+        
+        // Obtenemos los parámetros de la URL para saber en qué modo estamos
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get('mode'); // Puede ser 'visitor' o nada
+        const urlTopic = params.get('topic'); // El canal secreto
+
+        // Referencias a las vistas
+        const adminView = document.getElementById('admin-view');
+        const visitorView = document.getElementById('visitor-view');
+
+        // Referencias Admin
+        const topicInput = document.getElementById('topicInput');
+        const hostUrlInput = document.getElementById('hostUrlInput');
+        const qrcodeContainer = document.getElementById('qrcode');
+        const previewLink = document.getElementById('previewLink');
+        const qrStatusText = document.getElementById('qrStatusText');
+
+        // Referencias Visitante
+        const bellReady = document.getElementById('bell-state-ready');
+        const bellRinging = document.getElementById('bell-state-ringing');
+        const bellSuccess = document.getElementById('bell-state-success');
+
+        // Decidimos qué vista mostrar
+        if (mode === 'visitor' && urlTopic) {
+            // MODO VISITANTE: La URL tiene ?mode=visitor, así que mostramos el timbre
+            visitorView.classList.remove('hidden');
+        } else {
+            // MODO ADMIN: No hay parámetros especiales, mostramos la configuración
+            adminView.classList.remove('hidden');
+            initAdmin();
+        }
+
+        // --- FUNCIONES DEL ADMINISTRADOR ---
+        function initAdmin() {
+            // Recuperar configuración guardada en el navegador si existe
+            if(localStorage.getItem('my_topic')) topicInput.value = localStorage.getItem('my_topic');
+            else generateRandomTopic();
+            
+            if(localStorage.getItem('my_host_url')) hostUrlInput.value = localStorage.getItem('my_host_url');
+
+            // Escuchar cambios en los inputs
+            topicInput.addEventListener('input', updateQR);
+            hostUrlInput.addEventListener('input', updateQR);
+            
+            updateQR();
+        }
+
+        function generateRandomTopic() {
+            const randomId = 'casa-' + Math.floor(Math.random() * 9999);
+            topicInput.value = randomId;
+            updateQR();
+        }
+
+        function updateQR() {
+            const topic = topicInput.value.trim() || 'demo';
+            const hostUrl = hostUrlInput.value.trim();
+            
+            // Guardar para la próxima vez
+            localStorage.setItem('my_topic', topic);
+            localStorage.setItem('my_host_url', hostUrl);
+
+            qrcodeContainer.innerHTML = "";
+            let finalUrl = "";
+
+            if (hostUrl) {
+                // Si hay URL de GitHub, creamos el enlace "inteligente"
+                const cleanUrl = hostUrl.replace(/\/$/, ""); 
+                const separator = cleanUrl.includes('?') ? '&' : '?';
+                
+                // Esta URL lleva a ESTA MISMA página pero activa el modo visitante
+                finalUrl = `${cleanUrl}${separator}mode=visitor&topic=${topic}`;
+                
+                qrStatusText.innerText = "Modo: Timbre Bonito (Correcto)";
+                qrStatusText.className = "text-xs text-center text-green-600 font-bold mt-2";
+            } else {
+                // Si no hay URL, fallback al modo directo de ntfy (menos bonito)
+                finalUrl = `https://ntfy.sh/${topic}/publish?message=Tocan%20el%20timbre&priority=high`;
+                qrStatusText.innerText = "Modo: Directo (Sin interfaz bonita)";
+                qrStatusText.className = "text-xs text-center text-orange-500 font-bold mt-2";
+            }
+
+            // Generar el código QR
+            new QRCode(qrcodeContainer, {
+                text: finalUrl,
+                width: 160,
+                height: 160,
+                colorDark : "#1e1b4b",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.M
+            });
+
+            previewLink.href = finalUrl;
+        }
+
+        // --- FUNCIONES DEL VISITANTE ---
+        function ringDoorbell() {
+            // 1. Cambiar UI a "Cargando"
+            bellReady.classList.add('hidden');
+            bellRinging.classList.remove('hidden');
+
+            // 2. Enviar petición al servidor de notificaciones (ntfy.sh)
+            const topic = urlTopic;
+            
+            fetch(`https://ntfy.sh/${topic}`, {
+                method: 'POST',
+                body: '🔔 ¡Ding Dong! Alguien está en la puerta.',
+                headers: {
+                    'Title': 'Alerta de Timbre',
+                    'Priority': 'high',
+                    'Tags': 'bell'
+                }
+            })
+            .then(response => {
+                if(response.ok) {
+                    // 3. Éxito: Mostrar mensaje verde
+                    bellRinging.classList.add('hidden');
+                    bellSuccess.classList.remove('hidden');
+                } else {
+                    alert('Error de conexión. Intenta de nuevo.');
+                    location.reload();
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('No se pudo enviar. Revisa tu internet.');
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>
