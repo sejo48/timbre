@@ -25,29 +25,51 @@
     <!-- Esta vista aparece cuando abres el archivo normalmente -->
     <div id="admin-view" class="hidden bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
         <div class="bg-indigo-600 p-6 text-center">
-            <h1 class="text-2xl font-bold text-white"><i class="fa-solid fa-cogs mr-2"></i>Configurar Timbre</h1>
-            <p class="text-indigo-100 text-sm mt-1">Generador de QR</p>
+            <h1 class="text-2xl font-bold text-white"><i class="fa-solid fa-bell mr-2"></i>Configurar Timbre</h1>
+            <p class="text-indigo-100 text-sm mt-1">Panel de Propietario</p>
         </div>
 
         <div class="p-6 space-y-6">
+            
+            <!-- NUEVO: Tutorial para el propietario -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                <h3 class="font-bold text-blue-800 mb-2 flex items-center">
+                    <i class="fa-solid fa-graduation-cap mr-2"></i> Tutorial de Instalación
+                </h3>
+                <p class="text-sm text-blue-700 mb-3 text-justify leading-relaxed">
+                    Este sistema permite que las visitas toquen un timbre virtual escaneando un QR. Para que tu celular suene, sigue estos pasos:
+                </p>
+                <ol class="list-decimal list-inside text-sm text-blue-900 space-y-2 font-medium">
+                    <li>Descarga la app <b>ntfy</b> (gratis y sin registro) en <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" class="underline text-blue-600 font-bold">Google Play</a> o App Store.</li>
+                    <li>Abre la app, toca el botón <b>(+)</b> "Suscribirse".</li>
+                    <li>Escribe exactamente este canal:</li>
+                </ol>
+                <div class="mt-2 text-center">
+                    <span id="tutorialTopicDisplay" class="font-mono bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded font-bold text-lg select-all">...</span>
+                </div>
+            </div>
+
+            <hr class="border-slate-200">
+
             <!-- Paso 1: Canal -->
             <div class="space-y-2">
-                <label class="block text-sm font-semibold text-slate-700">1. Tu Canal Secreto</label>
+                <label class="block text-sm font-semibold text-slate-700">1. Tu Canal Secreto (Personalizable)</label>
                 <div class="flex gap-2">
                     <input type="text" id="topicInput" 
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                         placeholder="ej: casa-jorge-99">
-                    <button onclick="generateRandomTopic()" class="bg-slate-200 hover:bg-slate-300 px-3 rounded-lg"><i class="fa-solid fa-dice"></i></button>
+                    <button onclick="generateRandomTopic()" class="bg-slate-200 hover:bg-slate-300 px-3 rounded-lg" title="Generar nuevo"><i class="fa-solid fa-dice"></i></button>
                 </div>
+                <p class="text-xs text-slate-500">Este es el código que debes poner en la app.</p>
             </div>
 
             <!-- Paso 2: URL Pública (CRUCIAL) -->
             <div class="space-y-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <label class="block text-sm font-bold text-yellow-800"><i class="fa-solid fa-globe"></i> 2. Link de GitHub Pages</label>
-                <p class="text-xs text-yellow-700 mb-2">Sube este archivo a GitHub, activa Pages y pega aquí el enlace que te den (ej: https://tu-usuario.github.io/timbre/).</p>
+                <p class="text-xs text-yellow-700 mb-2">Sube este archivo a GitHub, activa Pages y pega aquí el enlace que te den.</p>
                 <input type="text" id="hostUrlInput" 
                     class="w-full px-4 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
-                    placeholder="Pega aquí tu enlace de GitHub...">
+                    placeholder="Ej: https://usuario.github.io/timbre/">
             </div>
 
             <!-- Paso 3: QR -->
@@ -121,6 +143,7 @@
 
         // Referencias Admin
         const topicInput = document.getElementById('topicInput');
+        const tutorialTopicDisplay = document.getElementById('tutorialTopicDisplay'); // Referencia al texto del tutorial
         const hostUrlInput = document.getElementById('hostUrlInput');
         const qrcodeContainer = document.getElementById('qrcode');
         const previewLink = document.getElementById('previewLink');
@@ -166,6 +189,9 @@
             const topic = topicInput.value.trim() || 'demo';
             const hostUrl = hostUrlInput.value.trim();
             
+            // Actualizar el texto en el tutorial también
+            if(tutorialTopicDisplay) tutorialTopicDisplay.innerText = topic;
+
             // Guardar para la próxima vez
             localStorage.setItem('my_topic', topic);
             localStorage.setItem('my_host_url', hostUrl);
