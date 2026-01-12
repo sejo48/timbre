@@ -4,13 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Timbre QR Inteligente</title>
-    <!-- Cargamos estilos y librerías necesarias -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         body { font-family: 'Segoe UI', sans-serif; }
-        /* Animación de pulso para el botón del timbre */
         .pulse-animation { animation: pulse 2s infinite; }
         @keyframes pulse {
             0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
@@ -21,268 +19,189 @@
 </head>
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
 
-    <!-- ================= VISTA ADMINISTRADOR (TÚ) ================= -->
+    <!-- ================= VISTA PROPIETARIO ================= -->
     <div id="admin-view" class="hidden bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
         <div class="bg-indigo-600 p-6 text-center">
             <h1 class="text-2xl font-bold text-white"><i class="fa-solid fa-bell mr-2"></i>Configurar Timbre</h1>
             <p class="text-indigo-100 text-sm mt-1">Panel de Propietario</p>
         </div>
 
-        <div class="p-6 space-y-6">
-            
-            <!-- Tutorial -->
-            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
-                <h3 class="font-bold text-blue-800 mb-1 text-sm"><i class="fa-solid fa-graduation-cap mr-2"></i>Guía Rápida</h3>
-                <p class="text-xs text-blue-700 mb-2">
-                    1. Baja la app <b>ntfy</b>.<br>
-                    2. Suscríbete al canal:
-                </p>
+        <div class="p-6 space-y-5">
+            <!-- Guía Rápida -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-3 rounded-r-lg">
+                <p class="text-xs text-blue-700 font-bold mb-1">Paso 1: App ntfy</p>
+                <p class="text-xs text-blue-600 mb-2">Suscríbete en la app al canal:</p>
                 <div class="text-center">
-                    <span id="tutorialTopicDisplay" class="font-mono bg-white border border-blue-200 text-blue-600 px-2 py-1 rounded font-bold select-all">...</span>
+                    <span id="tutorialTopicDisplay" class="font-mono bg-white border border-blue-200 text-blue-600 px-2 py-1 rounded font-bold text-sm">...</span>
                 </div>
             </div>
 
-            <!-- Paso 1: Canal -->
-            <div class="space-y-2">
-                <label class="block text-sm font-semibold text-slate-700">1. Tu Canal Secreto</label>
-                <div class="flex gap-2">
-                    <input type="text" id="topicInput" 
-                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-                        placeholder="ej: casa-jorge-99">
-                    <button onclick="generateRandomTopic()" class="bg-slate-200 hover:bg-slate-300 px-3 rounded-lg"><i class="fa-solid fa-dice"></i></button>
+            <!-- Configuración -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Canal Secreto</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="topicInput" class="w-full px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button onclick="generateRandomTopic()" class="bg-slate-100 px-3 rounded-lg border hover:bg-slate-200"><i class="fa-solid fa-dice"></i></button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Teléfono (para el botón de llamada)</label>
+                    <div class="flex items-center border rounded-lg px-3 bg-white focus-within:ring-2 focus-within:ring-indigo-500">
+                        <i class="fa-solid fa-phone text-slate-400 mr-2 text-sm"></i>
+                        <input type="tel" id="phoneInput" class="w-full py-2 outline-none text-sm" placeholder="Ej: 60132444">
+                    </div>
+                </div>
+
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <label class="block text-xs font-bold text-amber-800 uppercase mb-1">Link de tu web (GitHub)</label>
+                    <input type="text" id="hostUrlInput" class="w-full px-3 py-2 border border-amber-300 rounded-lg text-sm outline-none" placeholder="https://tu-usuario.github.io/timbre/">
+                    <p class="text-[10px] text-amber-700 mt-1 italic">Si este campo está vacío, el QR no mostrará el botón de llamada.</p>
                 </div>
             </div>
 
-            <!-- Paso 2: Teléfono (NUEVO) -->
-            <div class="space-y-2">
-                <label class="block text-sm font-semibold text-slate-700">2. Teléfono de Contacto (Opcional)</label>
-                <div class="flex items-center border border-slate-300 rounded-lg px-3 bg-white">
-                    <i class="fa-solid fa-phone text-slate-400 mr-2"></i>
-                    <input type="tel" id="phoneInput" 
-                        class="w-full py-2 outline-none"
-                        placeholder="Ej: 60132444">
-                </div>
-                <p class="text-xs text-slate-500">Aparecerá un botón para llamarte si no abres la puerta.</p>
-            </div>
-
-            <!-- Paso 3: URL Pública -->
-            <div class="space-y-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <label class="block text-sm font-bold text-yellow-800"><i class="fa-solid fa-globe"></i> 3. Link de GitHub Pages</label>
-                <input type="text" id="hostUrlInput" 
-                    class="w-full px-4 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
-                    placeholder="Pega aquí tu enlace de GitHub...">
-            </div>
-
-            <!-- QR Display -->
-            <div class="flex flex-col items-center justify-center bg-slate-50 p-4 rounded-xl border border-slate-200 border-dashed">
-                <div id="qrcode" class="mb-4 bg-white p-2 rounded shadow-sm"></div>
-                <p id="qrStatusText" class="text-xs text-center text-slate-400">Generando...</p>
+            <!-- QR -->
+            <div class="flex flex-col items-center justify-center bg-slate-50 p-4 rounded-xl border border-dashed">
+                <div id="qrcode" class="bg-white p-2 rounded shadow-sm"></div>
+                <div id="qrStatusBadge" class="mt-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase"></div>
             </div>
 
             <div class="text-center">
-                 <a id="previewLink" href="#" target="_blank" class="text-indigo-600 text-sm font-semibold hover:underline">
-                    <i class="fa-solid fa-eye"></i> Probar Timbre
+                 <a id="previewLink" href="#" target="_blank" class="text-indigo-600 text-xs font-bold hover:underline">
+                    <i class="fa-solid fa-eye mr-1"></i> Ver cómo lo verá la visita
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- ================= VISTA VISITANTE (LA GENTE) ================= -->
+    <!-- ================= VISTA VISITANTE ================= -->
     <div id="visitor-view" class="hidden w-full max-w-sm">
-        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-center p-8 relative">
-            
-            <!-- Botón de pánico (volver) -->
-            <div class="absolute top-4 right-4">
-                 <a href="#" onclick="location.reload()" class="text-slate-300 hover:text-slate-500"><i class="fa-solid fa-rotate-right"></i></a>
-            </div>
-
-            <!-- Estado: Listo -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-center p-8">
             <div id="bell-state-ready">
-                <div class="mb-6">
-                    <div class="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <i class="fa-solid fa-bell text-4xl text-emerald-600"></i>
-                    </div>
-                    <h2 class="text-2xl font-bold text-slate-800">¡Hola!</h2>
-                    <p class="text-slate-600">Toca el timbre para avisar.</p>
+                <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-bell text-3xl text-emerald-600"></i>
                 </div>
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">¡Hola!</h2>
+                <p class="text-slate-500 text-sm mb-8">Pulsa abajo para avisar que has llegado.</p>
 
-                <button onclick="ringDoorbell()" 
-                    class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold py-5 rounded-xl shadow-lg transform transition active:scale-95 pulse-animation">
-                    <i class="fa-solid fa-fingerprint mr-2"></i> TOCAR TIMBRE
+                <button onclick="ringDoorbell()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-lg font-bold py-5 rounded-xl shadow-lg pulse-animation transition-all active:scale-95">
+                    TOCAR TIMBRE
                 </button>
 
-                <!-- SECCIÓN DE TELÉFONO (OCULTA POR DEFECTO) -->
+                <!-- Botón de llamada -->
                 <div id="phone-section" class="hidden mt-8 pt-6 border-t border-slate-100">
-                    <p class="text-slate-400 text-xs uppercase font-bold tracking-wider mb-3">¿Es urgente?</p>
-                    <a id="phone-btn" href="#" class="inline-flex items-center justify-center w-full py-3 bg-white border-2 border-slate-200 rounded-lg text-slate-600 font-bold hover:border-indigo-500 hover:text-indigo-600 transition">
+                    <p class="text-slate-400 text-[10px] uppercase font-bold mb-3 tracking-widest">¿Nadie responde?</p>
+                    <a id="phone-btn" href="#" class="flex items-center justify-center w-full py-3 bg-white border-2 border-indigo-100 rounded-xl text-indigo-600 font-bold hover:bg-indigo-50 transition-colors">
                         <i class="fa-solid fa-phone mr-2"></i> Llamar al <span id="phone-display" class="ml-1">...</span>
                     </a>
                 </div>
             </div>
 
-            <!-- Estado: Enviando -->
-            <div id="bell-state-ringing" class="hidden py-10">
-                 <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
-                    <i class="fa-solid fa-circle-notch text-2xl text-blue-600"></i>
-                </div>
-                <h3 class="text-lg font-bold text-slate-700">Conectando...</h3>
+            <div id="bell-state-ringing" class="hidden py-8">
+                <div class="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="font-bold text-slate-600">Enviando aviso...</p>
             </div>
 
-            <!-- Estado: Éxito -->
-            <div id="bell-state-success" class="hidden">
+            <div id="bell-state-success" class="hidden py-4">
                 <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fa-solid fa-check text-3xl text-green-600"></i>
                 </div>
                 <h3 class="text-xl font-bold text-green-700">¡Aviso Enviado!</h3>
-                <p class="text-slate-500 mt-2 text-sm">Espera unos instantes.</p>
+                <p class="text-slate-500 text-sm mt-2 font-medium">Espera un momento, por favor.</p>
             </div>
-
         </div>
-        <p class="text-center text-slate-400 text-xs mt-4">Sistema de notificación seguro</p>
     </div>
 
     <script>
-        // --- LÓGICA PRINCIPAL ---
         const params = new URLSearchParams(window.location.search);
         const mode = params.get('mode');
         const urlTopic = params.get('topic');
-        const urlPhone = params.get('phone'); // Recibimos el teléfono del QR
+        const urlPhone = params.get('phone');
 
-        // Referencias Admin
+        // Referencias
         const adminView = document.getElementById('admin-view');
-        const topicInput = document.getElementById('topicInput');
-        const phoneInput = document.getElementById('phoneInput'); // Input teléfono
-        const hostUrlInput = document.getElementById('hostUrlInput');
-        const tutorialTopicDisplay = document.getElementById('tutorialTopicDisplay');
-        const qrcodeContainer = document.getElementById('qrcode');
-        const previewLink = document.getElementById('previewLink');
-        const qrStatusText = document.getElementById('qrStatusText');
-
-        // Referencias Visitante
         const visitorView = document.getElementById('visitor-view');
-        const bellReady = document.getElementById('bell-state-ready');
-        const bellRinging = document.getElementById('bell-state-ringing');
-        const bellSuccess = document.getElementById('bell-state-success');
-        const phoneSection = document.getElementById('phone-section');
-        const phoneBtn = document.getElementById('phone-btn');
-        const phoneDisplay = document.getElementById('phone-display');
+        const topicInput = document.getElementById('topicInput');
+        const phoneInput = document.getElementById('phoneInput');
+        const hostUrlInput = document.getElementById('hostUrlInput');
+        const qrcodeContainer = document.getElementById('qrcode');
+        const qrStatusBadge = document.getElementById('qrStatusBadge');
 
-        // Router simple
         if (mode === 'visitor' && urlTopic) {
             initVisitor();
         } else {
             initAdmin();
         }
 
-        // --- MODO ADMINISTRADOR ---
         function initAdmin() {
             adminView.classList.remove('hidden');
+            topicInput.value = localStorage.getItem('my_topic') || 'casa-' + Math.floor(Math.random()*999);
+            phoneInput.value = localStorage.getItem('my_phone') || '60132444';
+            hostUrlInput.value = localStorage.getItem('my_host_url') || '';
 
-            // Cargar datos guardados
-            if(localStorage.getItem('my_topic')) topicInput.value = localStorage.getItem('my_topic');
-            else generateRandomTopic();
-            
-            if(localStorage.getItem('my_host_url')) hostUrlInput.value = localStorage.getItem('my_host_url');
-            if(localStorage.getItem('my_phone')) phoneInput.value = localStorage.getItem('my_phone'); // Cargar teléfono
-
-            // Listeners
-            topicInput.addEventListener('input', updateQR);
-            hostUrlInput.addEventListener('input', updateQR);
-            phoneInput.addEventListener('input', updateQR);
-            
+            [topicInput, phoneInput, hostUrlInput].forEach(el => el.addEventListener('input', updateQR));
             updateQR();
         }
 
         function generateRandomTopic() {
-            const randomId = 'casa-' + Math.floor(Math.random() * 9999);
-            topicInput.value = randomId;
+            topicInput.value = 'casa-' + Math.floor(Math.random()*9999);
             updateQR();
         }
 
         function updateQR() {
-            const topic = topicInput.value.trim() || 'demo';
+            const topic = topicInput.value.trim();
+            const phone = phoneInput.value.trim();
             const hostUrl = hostUrlInput.value.trim();
-            const phone = phoneInput.value.trim(); // Leer teléfono
 
-            // Actualizar UI Tutorial
-            if(tutorialTopicDisplay) tutorialTopicDisplay.innerText = topic;
-
-            // Guardar todo
             localStorage.setItem('my_topic', topic);
-            localStorage.setItem('my_host_url', hostUrl);
             localStorage.setItem('my_phone', phone);
+            localStorage.setItem('my_host_url', hostUrl);
 
+            document.getElementById('tutorialTopicDisplay').innerText = topic;
             qrcodeContainer.innerHTML = "";
+
             let finalUrl = "";
-
             if (hostUrl) {
-                const cleanUrl = hostUrl.replace(/\/$/, ""); 
-                const separator = cleanUrl.includes('?') ? '&' : '?';
+                const base = hostUrl.replace(/\/$/, "");
+                const sep = base.includes('?') ? '&' : '?';
+                finalUrl = `${base}${sep}mode=visitor&topic=${topic}${phone ? '&phone=' + encodeURIComponent(phone) : ''}`;
                 
-                // Construimos la URL con el teléfono incluido como parámetro
-                let params = `mode=visitor&topic=${topic}`;
-                if(phone) params += `&phone=${encodeURIComponent(phone)}`;
-
-                finalUrl = `${cleanUrl}${separator}${params}`;
-                
-                qrStatusText.innerText = "Modo: Timbre + Teléfono";
-                qrStatusText.className = "text-xs text-center text-green-600 font-bold mt-2";
+                qrStatusBadge.innerText = "Modo: Pantalla con Botón";
+                qrStatusBadge.className = "mt-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-green-100 text-green-700";
             } else {
-                finalUrl = `https://ntfy.sh/${topic}/publish?message=Tocan%20el%20timbre&priority=high`;
-                qrStatusText.innerText = "Modo: Solo Aviso (Sin teléfono/interfaz)";
-                qrStatusText.className = "text-xs text-center text-orange-500 font-bold mt-2";
+                finalUrl = `https://ntfy.sh/${topic}/publish?message=Alguien%20en%20puerta`;
+                qrStatusBadge.innerText = "Modo: Solo Notificación (Sin Botón)";
+                qrStatusBadge.className = "mt-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-700";
             }
 
-            new QRCode(qrcodeContainer, {
-                text: finalUrl,
-                width: 160,
-                height: 160,
-                colorDark : "#1e1b4b",
-                colorLight : "#ffffff",
-                correctLevel : QRCode.CorrectLevel.M
-            });
-
-            previewLink.href = finalUrl;
+            new QRCode(qrcodeContainer, { text: finalUrl, width: 140, height: 140 });
+            document.getElementById('previewLink').href = finalUrl;
         }
 
-        // --- MODO VISITANTE ---
         function initVisitor() {
             visitorView.classList.remove('hidden');
-
-            // Si hay teléfono en la URL (QR), mostramos el botón
             if (urlPhone) {
-                phoneSection.classList.remove('hidden');
-                phoneDisplay.innerText = urlPhone;
-                phoneBtn.href = `tel:${urlPhone}`; // Esto hace que el móvil marque el número
+                document.getElementById('phone-section').classList.remove('hidden');
+                document.getElementById('phone-display').innerText = urlPhone;
+                document.getElementById('phone-btn').href = `tel:${urlPhone}`;
             }
         }
 
         function ringDoorbell() {
-            bellReady.classList.add('hidden');
-            bellRinging.classList.remove('hidden');
+            document.getElementById('bell-state-ready').classList.add('hidden');
+            document.getElementById('bell-state-ringing').classList.remove('hidden');
 
             fetch(`https://ntfy.sh/${urlTopic}`, {
                 method: 'POST',
                 body: '🔔 ¡Ding Dong! Alguien está en la puerta.',
-                headers: {
-                    'Title': 'Alerta de Timbre',
-                    'Priority': 'high',
-                    'Tags': 'bell'
-                }
-            })
-            .then(response => {
-                if(response.ok) {
-                    bellRinging.classList.add('hidden');
-                    bellSuccess.classList.remove('hidden');
-                } else {
-                    throw new Error('Network response was not ok');
-                }
-            })
-            .catch(err => {
-                console.error(err);
-                alert('No se pudo enviar la alerta. Intenta usar el botón de llamar.');
-                bellRinging.classList.add('hidden');
-                bellReady.classList.remove('hidden');
+                headers: { 'Title': 'Timbre', 'Priority': 'high', 'Tags': 'bell' }
+            }).then(() => {
+                document.getElementById('bell-state-ringing').classList.add('hidden');
+                document.getElementById('bell-state-success').classList.remove('hidden');
+            }).catch(() => {
+                alert('Error al avisar. Por favor llama al teléfono.');
+                location.reload();
             });
         }
     </script>
