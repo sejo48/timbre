@@ -22,7 +22,6 @@
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
 
     <!-- ================= VISTA ADMINISTRADOR (TÚ) ================= -->
-    <!-- Esta vista aparece cuando abres el archivo normalmente -->
     <div id="admin-view" class="hidden bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
         <div class="bg-indigo-600 p-6 text-center">
             <h1 class="text-2xl font-bold text-white"><i class="fa-solid fa-bell mr-2"></i>Configurar Timbre</h1>
@@ -31,48 +30,50 @@
 
         <div class="p-6 space-y-6">
             
-            <!-- NUEVO: Tutorial para el propietario -->
+            <!-- Tutorial -->
             <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
-                <h3 class="font-bold text-blue-800 mb-2 flex items-center">
-                    <i class="fa-solid fa-graduation-cap mr-2"></i> Tutorial de Instalación
-                </h3>
-                <p class="text-sm text-blue-700 mb-3 text-justify leading-relaxed">
-                    Este sistema permite que las visitas toquen un timbre virtual escaneando un QR. Para que tu celular suene, sigue estos pasos:
+                <h3 class="font-bold text-blue-800 mb-1 text-sm"><i class="fa-solid fa-graduation-cap mr-2"></i>Guía Rápida</h3>
+                <p class="text-xs text-blue-700 mb-2">
+                    1. Baja la app <b>ntfy</b>.<br>
+                    2. Suscríbete al canal:
                 </p>
-                <ol class="list-decimal list-inside text-sm text-blue-900 space-y-2 font-medium">
-                    <li>Descarga la app <b>ntfy</b> (gratis y sin registro) en <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" class="underline text-blue-600 font-bold">Google Play</a> o App Store.</li>
-                    <li>Abre la app, toca el botón <b>(+)</b> "Suscribirse".</li>
-                    <li>Escribe exactamente este canal:</li>
-                </ol>
-                <div class="mt-2 text-center">
-                    <span id="tutorialTopicDisplay" class="font-mono bg-white border border-blue-200 text-blue-600 px-3 py-1 rounded font-bold text-lg select-all">...</span>
+                <div class="text-center">
+                    <span id="tutorialTopicDisplay" class="font-mono bg-white border border-blue-200 text-blue-600 px-2 py-1 rounded font-bold select-all">...</span>
                 </div>
             </div>
 
-            <hr class="border-slate-200">
-
             <!-- Paso 1: Canal -->
             <div class="space-y-2">
-                <label class="block text-sm font-semibold text-slate-700">1. Tu Canal Secreto (Personalizable)</label>
+                <label class="block text-sm font-semibold text-slate-700">1. Tu Canal Secreto</label>
                 <div class="flex gap-2">
                     <input type="text" id="topicInput" 
                         class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
                         placeholder="ej: casa-jorge-99">
-                    <button onclick="generateRandomTopic()" class="bg-slate-200 hover:bg-slate-300 px-3 rounded-lg" title="Generar nuevo"><i class="fa-solid fa-dice"></i></button>
+                    <button onclick="generateRandomTopic()" class="bg-slate-200 hover:bg-slate-300 px-3 rounded-lg"><i class="fa-solid fa-dice"></i></button>
                 </div>
-                <p class="text-xs text-slate-500">Este es el código que debes poner en la app.</p>
             </div>
 
-            <!-- Paso 2: URL Pública (CRUCIAL) -->
+            <!-- Paso 2: Teléfono (NUEVO) -->
+            <div class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-700">2. Teléfono de Contacto (Opcional)</label>
+                <div class="flex items-center border border-slate-300 rounded-lg px-3 bg-white">
+                    <i class="fa-solid fa-phone text-slate-400 mr-2"></i>
+                    <input type="tel" id="phoneInput" 
+                        class="w-full py-2 outline-none"
+                        placeholder="Ej: 60132444">
+                </div>
+                <p class="text-xs text-slate-500">Aparecerá un botón para llamarte si no abres la puerta.</p>
+            </div>
+
+            <!-- Paso 3: URL Pública -->
             <div class="space-y-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <label class="block text-sm font-bold text-yellow-800"><i class="fa-solid fa-globe"></i> 2. Link de GitHub Pages</label>
-                <p class="text-xs text-yellow-700 mb-2">Sube este archivo a GitHub, activa Pages y pega aquí el enlace que te den.</p>
+                <label class="block text-sm font-bold text-yellow-800"><i class="fa-solid fa-globe"></i> 3. Link de GitHub Pages</label>
                 <input type="text" id="hostUrlInput" 
                     class="w-full px-4 py-2 border border-yellow-300 rounded-lg focus:ring-2 focus:ring-yellow-500 outline-none text-sm"
-                    placeholder="Ej: https://usuario.github.io/timbre/">
+                    placeholder="Pega aquí tu enlace de GitHub...">
             </div>
 
-            <!-- Paso 3: QR -->
+            <!-- QR Display -->
             <div class="flex flex-col items-center justify-center bg-slate-50 p-4 rounded-xl border border-slate-200 border-dashed">
                 <div id="qrcode" class="mb-4 bg-white p-2 rounded shadow-sm"></div>
                 <p id="qrStatusText" class="text-xs text-center text-slate-400">Generando...</p>
@@ -80,49 +81,60 @@
 
             <div class="text-center">
                  <a id="previewLink" href="#" target="_blank" class="text-indigo-600 text-sm font-semibold hover:underline">
-                    <i class="fa-solid fa-eye"></i> Probar lo que verá la visita
+                    <i class="fa-solid fa-eye"></i> Probar Timbre
                 </a>
             </div>
         </div>
     </div>
 
     <!-- ================= VISTA VISITANTE (LA GENTE) ================= -->
-    <!-- Esta vista aparece AUTOMÁTICAMENTE cuando escanean el QR configurado -->
     <div id="visitor-view" class="hidden w-full max-w-sm">
-        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-center p-8 space-y-8">
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-center p-8 relative">
             
-            <!-- Estado: Listo para tocar -->
+            <!-- Botón de pánico (volver) -->
+            <div class="absolute top-4 right-4">
+                 <a href="#" onclick="location.reload()" class="text-slate-300 hover:text-slate-500"><i class="fa-solid fa-rotate-right"></i></a>
+            </div>
+
+            <!-- Estado: Listo -->
             <div id="bell-state-ready">
                 <div class="mb-6">
                     <div class="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <i class="fa-solid fa-bell text-4xl text-emerald-600"></i>
                     </div>
                     <h2 class="text-2xl font-bold text-slate-800">¡Hola!</h2>
-                    <p class="text-slate-600">Pulsa el botón para avisar a Jorge que estás aquí.</p>
+                    <p class="text-slate-600">Toca el timbre para avisar.</p>
                 </div>
 
                 <button onclick="ringDoorbell()" 
                     class="w-full bg-emerald-500 hover:bg-emerald-600 text-white text-xl font-bold py-5 rounded-xl shadow-lg transform transition active:scale-95 pulse-animation">
                     <i class="fa-solid fa-fingerprint mr-2"></i> TOCAR TIMBRE
                 </button>
+
+                <!-- SECCIÓN DE TELÉFONO (OCULTA POR DEFECTO) -->
+                <div id="phone-section" class="hidden mt-8 pt-6 border-t border-slate-100">
+                    <p class="text-slate-400 text-xs uppercase font-bold tracking-wider mb-3">¿Es urgente?</p>
+                    <a id="phone-btn" href="#" class="inline-flex items-center justify-center w-full py-3 bg-white border-2 border-slate-200 rounded-lg text-slate-600 font-bold hover:border-indigo-500 hover:text-indigo-600 transition">
+                        <i class="fa-solid fa-phone mr-2"></i> Llamar al <span id="phone-display" class="ml-1">...</span>
+                    </a>
+                </div>
             </div>
 
             <!-- Estado: Enviando -->
-            <div id="bell-state-ringing" class="hidden">
-                 <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
-                    <i class="fa-solid fa-circle-notch text-3xl text-blue-600"></i>
+            <div id="bell-state-ringing" class="hidden py-10">
+                 <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
+                    <i class="fa-solid fa-circle-notch text-2xl text-blue-600"></i>
                 </div>
-                <h3 class="text-xl font-bold text-slate-700">Enviando aviso...</h3>
+                <h3 class="text-lg font-bold text-slate-700">Conectando...</h3>
             </div>
 
             <!-- Estado: Éxito -->
             <div id="bell-state-success" class="hidden">
-                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="fa-solid fa-check text-4xl text-green-600"></i>
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-check text-3xl text-green-600"></i>
                 </div>
                 <h3 class="text-xl font-bold text-green-700">¡Aviso Enviado!</h3>
-                <p class="text-slate-500 mt-2 text-sm">Jorge ha recibido tu notificación.</p>
-                <button onclick="location.reload()" class="mt-6 text-slate-400 text-sm underline">Volver al inicio</button>
+                <p class="text-slate-500 mt-2 text-sm">Espera unos instantes.</p>
             </div>
 
         </div>
@@ -131,50 +143,52 @@
 
     <script>
         // --- LÓGICA PRINCIPAL ---
-        
-        // Obtenemos los parámetros de la URL para saber en qué modo estamos
         const params = new URLSearchParams(window.location.search);
-        const mode = params.get('mode'); // Puede ser 'visitor' o nada
-        const urlTopic = params.get('topic'); // El canal secreto
-
-        // Referencias a las vistas
-        const adminView = document.getElementById('admin-view');
-        const visitorView = document.getElementById('visitor-view');
+        const mode = params.get('mode');
+        const urlTopic = params.get('topic');
+        const urlPhone = params.get('phone'); // Recibimos el teléfono del QR
 
         // Referencias Admin
+        const adminView = document.getElementById('admin-view');
         const topicInput = document.getElementById('topicInput');
-        const tutorialTopicDisplay = document.getElementById('tutorialTopicDisplay'); // Referencia al texto del tutorial
+        const phoneInput = document.getElementById('phoneInput'); // Input teléfono
         const hostUrlInput = document.getElementById('hostUrlInput');
+        const tutorialTopicDisplay = document.getElementById('tutorialTopicDisplay');
         const qrcodeContainer = document.getElementById('qrcode');
         const previewLink = document.getElementById('previewLink');
         const qrStatusText = document.getElementById('qrStatusText');
 
         // Referencias Visitante
+        const visitorView = document.getElementById('visitor-view');
         const bellReady = document.getElementById('bell-state-ready');
         const bellRinging = document.getElementById('bell-state-ringing');
         const bellSuccess = document.getElementById('bell-state-success');
+        const phoneSection = document.getElementById('phone-section');
+        const phoneBtn = document.getElementById('phone-btn');
+        const phoneDisplay = document.getElementById('phone-display');
 
-        // Decidimos qué vista mostrar
+        // Router simple
         if (mode === 'visitor' && urlTopic) {
-            // MODO VISITANTE: La URL tiene ?mode=visitor, así que mostramos el timbre
-            visitorView.classList.remove('hidden');
+            initVisitor();
         } else {
-            // MODO ADMIN: No hay parámetros especiales, mostramos la configuración
-            adminView.classList.remove('hidden');
             initAdmin();
         }
 
-        // --- FUNCIONES DEL ADMINISTRADOR ---
+        // --- MODO ADMINISTRADOR ---
         function initAdmin() {
-            // Recuperar configuración guardada en el navegador si existe
+            adminView.classList.remove('hidden');
+
+            // Cargar datos guardados
             if(localStorage.getItem('my_topic')) topicInput.value = localStorage.getItem('my_topic');
             else generateRandomTopic();
             
             if(localStorage.getItem('my_host_url')) hostUrlInput.value = localStorage.getItem('my_host_url');
+            if(localStorage.getItem('my_phone')) phoneInput.value = localStorage.getItem('my_phone'); // Cargar teléfono
 
-            // Escuchar cambios en los inputs
+            // Listeners
             topicInput.addEventListener('input', updateQR);
             hostUrlInput.addEventListener('input', updateQR);
+            phoneInput.addEventListener('input', updateQR);
             
             updateQR();
         }
@@ -188,35 +202,37 @@
         function updateQR() {
             const topic = topicInput.value.trim() || 'demo';
             const hostUrl = hostUrlInput.value.trim();
-            
-            // Actualizar el texto en el tutorial también
+            const phone = phoneInput.value.trim(); // Leer teléfono
+
+            // Actualizar UI Tutorial
             if(tutorialTopicDisplay) tutorialTopicDisplay.innerText = topic;
 
-            // Guardar para la próxima vez
+            // Guardar todo
             localStorage.setItem('my_topic', topic);
             localStorage.setItem('my_host_url', hostUrl);
+            localStorage.setItem('my_phone', phone);
 
             qrcodeContainer.innerHTML = "";
             let finalUrl = "";
 
             if (hostUrl) {
-                // Si hay URL de GitHub, creamos el enlace "inteligente"
                 const cleanUrl = hostUrl.replace(/\/$/, ""); 
                 const separator = cleanUrl.includes('?') ? '&' : '?';
                 
-                // Esta URL lleva a ESTA MISMA página pero activa el modo visitante
-                finalUrl = `${cleanUrl}${separator}mode=visitor&topic=${topic}`;
+                // Construimos la URL con el teléfono incluido como parámetro
+                let params = `mode=visitor&topic=${topic}`;
+                if(phone) params += `&phone=${encodeURIComponent(phone)}`;
+
+                finalUrl = `${cleanUrl}${separator}${params}`;
                 
-                qrStatusText.innerText = "Modo: Timbre Bonito (Correcto)";
+                qrStatusText.innerText = "Modo: Timbre + Teléfono";
                 qrStatusText.className = "text-xs text-center text-green-600 font-bold mt-2";
             } else {
-                // Si no hay URL, fallback al modo directo de ntfy (menos bonito)
                 finalUrl = `https://ntfy.sh/${topic}/publish?message=Tocan%20el%20timbre&priority=high`;
-                qrStatusText.innerText = "Modo: Directo (Sin interfaz bonita)";
+                qrStatusText.innerText = "Modo: Solo Aviso (Sin teléfono/interfaz)";
                 qrStatusText.className = "text-xs text-center text-orange-500 font-bold mt-2";
             }
 
-            // Generar el código QR
             new QRCode(qrcodeContainer, {
                 text: finalUrl,
                 width: 160,
@@ -229,16 +245,23 @@
             previewLink.href = finalUrl;
         }
 
-        // --- FUNCIONES DEL VISITANTE ---
+        // --- MODO VISITANTE ---
+        function initVisitor() {
+            visitorView.classList.remove('hidden');
+
+            // Si hay teléfono en la URL (QR), mostramos el botón
+            if (urlPhone) {
+                phoneSection.classList.remove('hidden');
+                phoneDisplay.innerText = urlPhone;
+                phoneBtn.href = `tel:${urlPhone}`; // Esto hace que el móvil marque el número
+            }
+        }
+
         function ringDoorbell() {
-            // 1. Cambiar UI a "Cargando"
             bellReady.classList.add('hidden');
             bellRinging.classList.remove('hidden');
 
-            // 2. Enviar petición al servidor de notificaciones (ntfy.sh)
-            const topic = urlTopic;
-            
-            fetch(`https://ntfy.sh/${topic}`, {
+            fetch(`https://ntfy.sh/${urlTopic}`, {
                 method: 'POST',
                 body: '🔔 ¡Ding Dong! Alguien está en la puerta.',
                 headers: {
@@ -249,18 +272,17 @@
             })
             .then(response => {
                 if(response.ok) {
-                    // 3. Éxito: Mostrar mensaje verde
                     bellRinging.classList.add('hidden');
                     bellSuccess.classList.remove('hidden');
                 } else {
-                    alert('Error de conexión. Intenta de nuevo.');
-                    location.reload();
+                    throw new Error('Network response was not ok');
                 }
             })
             .catch(err => {
                 console.error(err);
-                alert('No se pudo enviar. Revisa tu internet.');
-                location.reload();
+                alert('No se pudo enviar la alerta. Intenta usar el botón de llamar.');
+                bellRinging.classList.add('hidden');
+                bellReady.classList.remove('hidden');
             });
         }
     </script>
